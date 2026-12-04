@@ -359,6 +359,699 @@ h4{font-style:normal;font-weight:700;letter-spacing:-.01em}
 .cav svg{-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
 
 </style>
+<style id="chaima-agent-css">
+/* ============================================================================
+   Chaima Elfekir — Portfolio AI Agent · styles
+   ----------------------------------------------------------------------------
+   Modern mobile-AI look: soft lavender → white gradient, purple accents,
+   floating hero avatar, pill input, suggestion chips.
+
+   Every selector is prefixed with .ca- so the portfolio styles are untouched.
+   The palette is local to the widget (it does not inherit the portfolio
+   palette), but a night variant keeps it readable with the site's night theme.
+   ========================================================================== */
+
+/* The portfolio already has a decorative hopping "mini-me" (#mini).
+   The agent replaces that role, so the old one is hidden to avoid two avatars.
+   Delete the next line if you ever want the old one back. */
+#mini { display: none !important; }
+
+.ca-root,
+.ca-root * { box-sizing: border-box; }
+
+.ca-root {
+  /* palette */
+  --ca-brand: #7C5CFC;
+  --ca-brand-2: #6C4DF0;
+  --ca-grad: linear-gradient(135deg, #8B6CFF 0%, #6C4DF0 100%);
+  --ca-ink: #1E1B2E;
+  --ca-muted: #7C7795;
+  --ca-line: #EDE7FB;
+  --ca-card: #FFFFFF;
+  --ca-bg-1: #F3EEFF;
+  --ca-bg-2: #FFFFFF;
+  --ca-bot: #FFFFFF;
+  --ca-soft: #F7F3FF;
+  --ca-shadow: 0 24px 60px -24px rgba(70, 40, 150, .45);
+  --ca-font: "Inter", "Poppins", var(--sans, "Segoe UI"), system-ui, -apple-system, sans-serif;
+
+  position: fixed;
+  inset-inline-end: 22px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 9000;
+  font-family: var(--ca-font);
+  color: var(--ca-ink);
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
+  text-align: start;
+}
+.ca-root[data-position="start"] { inset-inline-end: auto; inset-inline-start: 22px; }
+
+/* ---------------------------------------------------------------- launcher */
+.ca-buddy {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  outline-offset: 6px;
+  transition: transform .3s cubic-bezier(.3, 1.4, .5, 1);
+}
+.ca-buddy:hover { transform: translateY(-2px) scale(1.03); }
+.ca-buddy:active { transform: scale(.96); }
+.ca-buddy:focus-visible { outline: 2px solid var(--ca-brand); }
+
+.ca-buddy-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #FFE3EE;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 14px 30px -10px rgba(124, 92, 252, .55), 0 0 0 1px rgba(124, 92, 252, .16);
+  overflow: hidden;
+  transform: translateZ(0);
+}
+
+.ca-av { display: block; width: 100%; height: 100%; }
+.ca-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ca-av .ca-ring { stroke: var(--ca-brand); }
+.ca-av .ca-iris { transition: transform .12s linear; }
+.ca-av .ca-lid { opacity: 0; pointer-events: none; transition: opacity .06s linear; }
+.ca-av .ca-lid.on { opacity: 1; }
+
+.ca-halo {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid var(--ca-brand);
+  opacity: 0;
+  pointer-events: none;
+}
+.ca-root.has-news .ca-halo { animation: ca-ring 2.2s ease-out infinite; }
+@keyframes ca-ring {
+  0% { opacity: .5; transform: scale(.92) }
+  70%, 100% { opacity: 0; transform: scale(1.24) }
+}
+
+.ca-online {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #2FA36B;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .05);
+}
+.ca-ai {
+  position: absolute;
+  inset-inline-start: -6px;
+  top: -6px;
+  padding: .12rem .4rem;
+  border-radius: 99px;
+  background: var(--ca-grad);
+  color: #fff;
+  font: 700 .58rem/1.5 var(--ca-font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 14px -6px rgba(108, 77, 240, .8);
+}
+.ca-root[data-badge="off"] .ca-ai { display: none; }
+
+/* ----------------------------------------------------------------- bubble */
+.ca-bubble {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 12px);
+  width: max-content;
+  max-width: min(280px, calc(100vw - 96px));
+  padding: 13px 15px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--ca-card);
+  border: 1px solid var(--ca-line);
+  box-shadow: 0 20px 44px -22px rgba(60, 30, 130, .45);
+  font-size: 13.5px;
+  color: var(--ca-ink);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(6px) scale(.94);
+  transform-origin: 100% 100%;
+  pointer-events: none;
+  transition: opacity .26s ease, transform .3s cubic-bezier(.3, 1.5, .5, 1);
+}
+.ca-bubble::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 20px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: var(--ca-card);
+  border-inline-end: 1px solid var(--ca-line);
+  border-bottom: 1px solid var(--ca-line);
+  transform: rotate(45deg);
+  border-end-end-radius: 3px;
+}
+.ca-bubble.on { opacity: 1; transform: none; pointer-events: auto; }
+.ca-bubble b { color: var(--ca-brand); }
+.ca-bubble p { margin: 0; }
+.ca-bubble p + p { margin-top: .4rem; }
+.ca-bubble .ca-bubble-hint {
+  display: block;
+  margin-top: .45rem;
+  font-size: 11px;
+  letter-spacing: .01em;
+  color: var(--ca-muted);
+}
+
+/* ------------------------------------------------------------------ panel */
+.ca-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 14px);
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  height: min(650px, calc(100dvh - 112px));
+  margin: 0;
+  padding: 0;
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--ca-bg-1) 0%, var(--ca-bg-2) 58%);
+  box-shadow: var(--ca-shadow), 0 0 0 1px rgba(124, 92, 252, .07) inset;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(.97);
+  transform-origin: 100% 100%;
+  transition: opacity .26s ease, transform .34s cubic-bezier(.3, 1.35, .5, 1), visibility .26s;
+}
+[dir="rtl"] .ca-panel { transform-origin: 0 100%; }
+[dir="rtl"] .ca-bubble { border-radius: 18px 18px 18px 6px; transform-origin: 0 100%; }
+[dir="rtl"] .ca-bubble::after { inset-inline-end: auto; inset-inline-start: 20px; }
+.ca-panel.open { opacity: 1; visibility: visible; transform: none; }
+.ca-panel.ca-snap { transition: none !important; }
+
+/* ------------------------------------------------------------------- top */
+.ca-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 62px;
+  padding: 10px 56px 6px;
+  text-align: center;
+}
+.ca-brand { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ca-brand b {
+  font: 800 14.5px/1.2 var(--ca-font);
+  color: var(--ca-brand);
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.ca-brand span {
+  font: 600 9.5px/1.3 var(--ca-font);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--ca-muted);
+  white-space: nowrap;
+}
+
+.ca-gear,
+.ca-x {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .9);
+  background: rgba(255, 255, 255, .72);
+  color: #4A4560;
+  cursor: pointer;
+  box-shadow: 0 4px 14px -8px rgba(60, 30, 130, .4);
+  transition: background .2s, color .2s, transform .2s;
+}
+.ca-gear { inset-inline-end: 12px; }
+.ca-x { inset-inline-start: 12px; display: none; font-size: 20px; line-height: 1; }
+.ca-gear:hover, .ca-x:hover { background: #fff; color: var(--ca-brand); }
+.ca-gear:active, .ca-x:active { transform: translateY(-50%) scale(.94); }
+.ca-gear svg { width: 18px; height: 18px; }
+
+/* ------------------------------------------------------------------ hero */
+.ca-hero {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 26px 18px;
+  overflow: hidden;
+  text-align: center;
+  transition: max-height .42s cubic-bezier(.4, 0, .2, 1),
+              opacity .3s ease, transform .42s cubic-bezier(.4, 0, .2, 1),
+              padding .42s ease;
+  max-height: 640px;
+}
+.ca-panel.chatting .ca-hero {
+  flex: 0 0 auto;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  transform: translateY(-14px);
+}
+/* fallback for browsers/tabs that pause transitions */
+.ca-hero.ca-snap { transition: none !important; }
+
+.ca-hero-title {
+  margin: 0;
+  font: 800 30px/1.15 var(--ca-font);
+  letter-spacing: -.03em;
+  color: var(--ca-ink);
+}
+.ca-hero-sub {
+  margin: 0 0 10px;
+  font: 400 15px/1.5 var(--ca-font);
+  color: var(--ca-muted);
+}
+
+.ca-hero-figure {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  margin-top: 4px;
+}
+.ca-hero-figure::after {
+  content: "";
+  position: absolute;
+  inset-inline: 12%;
+  bottom: -20px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(124, 92, 252, .45), rgba(124, 92, 252, 0) 70%);
+  filter: blur(6px);
+  opacity: .9;
+  animation: ca-glow 4s ease-in-out infinite;
+}
+.ca-orb {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #FFE3EE;
+  border: 5px solid #fff;
+  box-shadow: 0 22px 48px -18px rgba(124, 92, 252, .55),
+              0 0 0 1px rgba(124, 92, 252, .08);
+  animation: ca-float 4s ease-in-out infinite;
+}
+@keyframes ca-float {
+  0%, 100% { transform: translateY(0) }
+  50% { transform: translateY(-9px) }
+}
+@keyframes ca-glow {
+  0%, 100% { opacity: .75; transform: scaleX(.94) }
+  50% { opacity: 1; transform: scaleX(1.05) }
+}
+
+/* glass sound-wave bubble */
+.ca-glass {
+  position: absolute;
+  inset-inline-end: -14px;
+  top: 4px;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .55);
+  border: 1px solid rgba(255, 255, 255, .95);
+  backdrop-filter: blur(10px) saturate(1.4);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: 0 12px 30px -12px rgba(124, 92, 252, .6);
+  animation: ca-pulse 2.6s ease-out infinite;
+}
+.ca-glass svg { width: 24px; height: 24px; color: var(--ca-brand); }
+.ca-glass rect {
+  transform-origin: center;
+  animation: ca-wavebar 1.2s ease-in-out infinite;
+}
+.ca-glass rect:nth-child(2) { animation-delay: .18s; }
+.ca-glass rect:nth-child(3) { animation-delay: .36s; }
+@keyframes ca-pulse {
+  0%, 100% { box-shadow: 0 12px 30px -12px rgba(124, 92, 252, .55), 0 0 0 0 rgba(124, 92, 252, .18) }
+  50% { box-shadow: 0 12px 30px -12px rgba(124, 92, 252, .55), 0 0 0 10px rgba(124, 92, 252, 0) }
+}
+@keyframes ca-wavebar {
+  0%, 100% { transform: scaleY(.55) }
+  50% { transform: scaleY(1) }
+}
+
+/* ------------------------------------------------------------------- log */
+.ca-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 18px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #DED5F5 transparent;
+}
+.ca-panel:not(.chatting) .ca-log { display: none; }
+.ca-log::-webkit-scrollbar { width: 6px; }
+.ca-log::-webkit-scrollbar-thumb { background: #DED5F5; border-radius: 99px; }
+
+.ca-msg { display: flex; max-width: 100%; }
+.ca-msg.user { align-self: flex-end; justify-content: flex-end; max-width: 86%; }
+.ca-msg.bot { align-self: flex-start; gap: 8px; align-items: flex-end; max-width: 92%; }
+.ca-msg.in { animation: ca-in .28s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes ca-in {
+  from { opacity: 0; transform: translateY(9px) }
+  to { opacity: 1; transform: none }
+}
+
+.ca-msg-av {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #FFE3EE;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 12px -6px rgba(60, 30, 130, .4);
+}
+.ca-msg-av svg { display: block; width: 100%; height: 100%; }
+
+.ca-msg-body {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.ca-msg.bot .ca-msg-body {
+  background: var(--ca-bot);
+  border: 1px solid var(--ca-line);
+  border-radius: 18px;
+  border-end-start-radius: 6px;
+  padding: 11px 14px;
+  box-shadow: 0 8px 22px -16px rgba(60, 30, 130, .45);
+}
+.ca-msg.user .ca-msg-body {
+  background: var(--ca-grad);
+  color: #fff;
+  border-radius: 18px;
+  border-end-end-radius: 6px;
+  padding: 11px 15px;
+  box-shadow: 0 10px 24px -14px rgba(108, 77, 240, .8);
+}
+.ca-msg-body p { margin: 0; }
+.ca-msg-body p + p { margin-top: .45rem; }
+.ca-msg-body ul { margin: .35rem 0 0; padding-inline-start: 1.1rem; }
+.ca-msg-body li { margin: .15rem 0; }
+.ca-msg-body a { color: var(--ca-brand); text-decoration: underline; text-underline-offset: 2px; }
+.ca-msg.user .ca-msg-body a { color: #fff; }
+.ca-msg.sys {
+  align-self: center;
+  justify-content: center;
+  max-width: 100%;
+  font-size: 11.5px;
+  color: var(--ca-muted);
+  text-align: center;
+  padding: 2px 10px;
+}
+
+.ca-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.ca-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 99px;
+  border: 1px solid rgba(124, 92, 252, .35);
+  background: var(--ca-soft);
+  color: var(--ca-brand);
+  font: 600 11.5px/1.4 var(--ca-font);
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .2s;
+}
+.ca-act:hover { background: var(--ca-brand); color: #fff; transform: translateY(-1px); }
+
+/* ---------------------------------------------------------------- typing */
+.ca-typing { display: flex; gap: 8px; align-items: flex-end; align-self: flex-start; }
+.ca-typing-bubble {
+  display: inline-flex;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  border-end-start-radius: 6px;
+  background: var(--ca-bot);
+  border: 1px solid var(--ca-line);
+  box-shadow: 0 8px 22px -16px rgba(60, 30, 130, .45);
+}
+.ca-typing i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ca-brand);
+  opacity: .35;
+  animation: ca-dot 1.1s infinite;
+}
+.ca-typing i:nth-child(2) { animation-delay: .15s; }
+.ca-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes ca-dot {
+  0%, 60%, 100% { opacity: .3; transform: translateY(0) }
+  30% { opacity: 1; transform: translateY(-3px) }
+}
+
+/* --------------------------------------------------------------- compose */
+.ca-compose {
+  flex: none;
+  padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .92) 38%, #fff 100%);
+}
+.ca-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 5px 5px 18px;
+  background: #fff;
+  border: 1px solid var(--ca-line);
+  border-radius: 999px;
+  box-shadow: 0 14px 34px -20px rgba(70, 40, 150, .55);
+  transition: border-color .2s, box-shadow .2s;
+}
+.ca-field:focus-within {
+  border-color: rgba(124, 92, 252, .55);
+  box-shadow: 0 14px 34px -20px rgba(70, 40, 150, .55), 0 0 0 4px rgba(124, 92, 252, .1);
+}
+.ca-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ca-ink);
+  font: 400 14px/1.4 var(--ca-font);
+  outline: none;
+}
+.ca-input::placeholder { color: #A8A2BE; }
+.ca-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ca-grad);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -8px rgba(108, 77, 240, .9);
+  transition: transform .2s, opacity .2s;
+}
+.ca-send:hover { transform: scale(1.06); }
+.ca-send:active { transform: scale(.94); }
+.ca-send:disabled { opacity: .45; cursor: default; transform: none; }
+.ca-send svg { width: 18px; height: 18px; }
+[dir="rtl"] .ca-send svg { transform: scaleX(-1); }
+
+/* ---------------------------------------------------------------- chips */
+.ca-chips {
+  display: flex;
+  gap: 8px;
+  padding: 10px 2px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.ca-chips::-webkit-scrollbar { display: none; }
+.ca-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ca-line);
+  background: #fff;
+  color: #4A4560;
+  font: 500 12px/1.4 var(--ca-font);
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  box-shadow: 0 4px 12px -10px rgba(60, 30, 130, .5);
+  transition: border-color .2s, color .2s, background .2s, transform .2s;
+}
+.ca-chip:hover { border-color: rgba(124, 92, 252, .45); transform: translateY(-1px); }
+.ca-chip.is-on { border-color: rgba(124, 92, 252, .5); background: var(--ca-soft); color: var(--ca-brand); }
+.ca-chip svg { width: 13px; height: 13px; flex: none; }
+.ca-chip:nth-child(1) svg { color: #7C5CFC; }
+.ca-chip:nth-child(2) svg { color: #F0769F; }
+.ca-chip:nth-child(3) svg { color: #F2A33C; }
+.ca-chip:nth-child(4) svg { color: #2FA36B; }
+
+/* ------------------------------------------------------------------- menu */
+.ca-menu {
+  position: absolute;
+  top: 58px;
+  inset-inline-end: 12px;
+  z-index: 5;
+  width: 218px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--ca-card);
+  border: 1px solid var(--ca-line);
+  box-shadow: 0 24px 50px -22px rgba(60, 30, 130, .5);
+  animation: ca-menu-in .2s ease both;
+}
+.ca-menu[hidden] { display: none; }
+@keyframes ca-menu-in {
+  from { opacity: 0; transform: translateY(-6px) scale(.98) }
+  to { opacity: 1; transform: none }
+}
+.ca-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ca-ink);
+  font: 500 13px/1.4 var(--ca-font);
+  text-align: start;
+  cursor: pointer;
+}
+.ca-menu button:hover { background: var(--ca-soft); color: var(--ca-brand); }
+.ca-menu button svg { width: 15px; height: 15px; opacity: .8; }
+.ca-menu .ca-menu-note {
+  margin: 4px 8px 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ca-line);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ca-muted);
+}
+
+/* ----------------------------------------------------------------- night */
+[data-theme="night"] .ca-root {
+  --ca-ink: #F2EEFF;
+  --ca-muted: #A9A1C9;
+  --ca-line: rgba(255, 255, 255, .1);
+  --ca-card: #241E3C;
+  --ca-bot: #241E3C;
+  --ca-soft: #2A2346;
+  --ca-bg-1: #1C1732;
+  --ca-bg-2: #151126;
+  --ca-shadow: 0 30px 70px -26px rgba(0, 0, 0, .7);
+}
+[data-theme="night"] .ca-brand b { color: #B7A5FF; }
+[data-theme="night"] .ca-gear,
+[data-theme="night"] .ca-x { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .09); color: #D9D2F5; }
+[data-theme="night"] .ca-gear:hover,
+[data-theme="night"] .ca-x:hover { background: rgba(255, 255, 255, .13); color: #fff; }
+[data-theme="night"] .ca-hero-title { color: #F6F3FF; }
+[data-theme="night"] .ca-orb { border-color: #2A2346; }
+[data-theme="night"] .ca-glass {
+  background: rgba(255, 255, 255, .1);
+  border-color: rgba(255, 255, 255, .16);
+}
+[data-theme="night"] .ca-field { background: #221C38; }
+[data-theme="night"] .ca-input { color: #F2EEFF; }
+[data-theme="night"] .ca-input::placeholder { color: #8A82AA; }
+[data-theme="night"] .ca-chip { background: #221C38; color: #D9D2F5; }
+[data-theme="night"] .ca-chip.is-on { background: #2A2346; color: #C4B4FF; }
+[data-theme="night"] .ca-msg.user .ca-msg-body { color: #fff; }
+[data-theme="night"] .ca-compose {
+  background: linear-gradient(180deg, rgba(21, 17, 38, 0) 0%, rgba(21, 17, 38, .9) 40%, #151126 100%);
+}
+[data-theme="night"] .ca-msg-av { border-color: #2A2346; }
+
+/* ---------------------------------------------------------------- mobile */
+@media (max-width: 560px) {
+  .ca-root {
+    inset-inline-end: 14px;
+    inset-inline-start: auto;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .ca-root[data-position="start"] { inset-inline-start: 14px; inset-inline-end: auto; }
+  .ca-buddy { width: 56px; height: 56px; }
+
+  .ca-panel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    transform-origin: 50% 100%;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .ca-root.panel-open .ca-buddy,
+  .ca-root.panel-open .ca-bubble,
+  .ca-root.panel-open .ca-halo { display: none; }
+
+  .ca-x { display: grid; }
+  .ca-top { min-height: 58px; padding-bottom: 4px; }
+
+  .ca-hero { padding: 0 22px 14px; }
+  .ca-hero-title { font-size: 27px; }
+  .ca-hero-sub { font-size: 14.5px; }
+  .ca-hero-figure { width: 154px; height: 154px; }
+  .ca-glass { width: 48px; height: 48px; inset-inline-end: -8px; }
+
+  .ca-log { padding: 4px 14px 8px; gap: 12px; }
+  .ca-msg.bot { max-width: 95%; }
+  .ca-msg.user .ca-msg-body { max-width: 88%; }
+  .ca-compose { padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .ca-menu { inset-inline-end: 10px; }
+}
+@media (max-width: 560px) and (max-height: 620px) {
+  .ca-hero-figure { width: 118px; height: 118px; }
+  .ca-hero-title { font-size: 23px; }
+  .ca-hero-sub { margin-bottom: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-root *,
+  .ca-panel,
+  .ca-bubble { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -642,6 +1335,1647 @@ const clk=$("#clk");function tick(){const l=root.lang;let t;try{t=new Intl.DateT
 setInterval(tick,20000);tick();
 window.afterLang=()=>{tick();closePeek();deckFx()};
 requestAnimationFrame(eyes);
+})();
+
+</script>
+<script id="chaima-agent-config">
+/* ============================================================================
+   Chaima Elfekir — Portfolio AI Agent · configuration
+   ----------------------------------------------------------------------------
+   This is the ONLY file you need to edit to switch the agent from
+   "local grounded mode" to "real LLM mode".
+
+   endpoint : URL of your Cloudflare Worker (see README.md §6 in this folder).
+              Leave it empty ("") to run fully offline with the built-in
+              grounded answer engine. Nothing breaks either way.
+   -------------------------------------------------------------------------- */
+window.CHAIMA_AGENT_CONFIG = {
+  // Example once deployed: "https://chaima-agent.your-name.workers.dev"
+  endpoint: "",
+
+  // Model label only used for display / debugging.
+  model: "gemini-2.5-flash",
+
+  // Conversation window sent to the model (user+assistant messages).
+  maxTurns: 8,
+
+  // Proactive section bubbles.
+  proactive: true,
+  proactiveCooldown: 16000, // ms between two automatic bubbles
+
+  // "end" = bottom-right in LTR (flips to bottom-left in Arabic/RTL)
+  position: "end",
+
+  // Optional large avatar for the hero + message bubbles.
+  // Leave "" to use the character already drawn in the portfolio.
+  // Example: avatar: "assets/avatar.png"
+  avatar: "",
+
+  // Show the little "AI" badge on the avatar.
+  showBadge: true
+};
+
+</script>
+<script id="chaima-agent-kb">
+/* ============================================================================
+   Chaima Elfekir — Portfolio AI Agent · knowledge base
+   ----------------------------------------------------------------------------
+   SINGLE SOURCE OF TRUTH for the agent. Every fact below is taken from the
+   public portfolio (translation dictionary + sections) or from information
+   Chaima provided. If a fact is not here, the agent is instructed to say so.
+
+   Structure:
+     entries[]  -> one topic = one grounded answer in FR / EN / AR
+     tags[]     -> retrieval keywords (accent-free, lowercase, 3 languages)
+     section    -> portfolio section the topic belongs to (used for navigation)
+   ========================================================================== */
+window.CHAIMA_KB = {
+  meta: {
+    owner: "Chaima Elfekir",
+    version: "1.0.0",
+    updated: "2026-12",
+    languages: ["fr", "en", "ar"],
+    source: "https://fekirchaima58-beep.github.io/Portfolio.chaima/"
+  },
+
+  profile: {
+    name: "Chaima Elfekir",
+    role: {
+      fr: "Étudiante en Master Marketing Digital",
+      en: "Digital Marketing Master's student",
+      ar: "طالبة ماستر في التسويق الرقمي"
+    },
+    location: "Tunis, Tunisia",
+    email: "elfekirchaima@gmail.com",
+    phone: "+216 27 471 351",
+    linkedin: "https://www.linkedin.com/in/chaima-elfekir-315475245/",
+    portfolio: "https://fekirchaima58-beep.github.io/Portfolio.chaima/"
+  },
+
+  sections: {
+    home: { hash: "#home" },
+    about: { hash: "#about" },
+    experience: { hash: "#experience" },
+    skills: { hash: "#skills" },
+    work: { hash: "#work" },
+    contact: { hash: "#contact" }
+  },
+
+  entries: [
+    {
+      id: "identity",
+      section: "about",
+      tags: ["who is chaima", "who is she", "chaima", "about", "introduce", "presentation", "profile", "identity",
+             "what does she do", "what does chaima do", "her job", "her role",
+             "qui est chaima", "qui est elle", "presente toi", "presentation", "profil",
+             "que fait elle", "que fait chaima", "ce qu elle fait", "son metier", "son role",
+             "من هي شيماء", "من هي", "شيماء", "تعريف", "نبذة", "سيرة", "ماذا تعمل", "ماذا تفعل", "عملها"],
+      answer: {
+        fr: "Chaima Elfekir est étudiante en Master Marketing Digital à l'ESSECT, à Tunis. Elle transforme les idées en expériences digitales grâce à la créativité, la stratégie et la communication, et elle est actuellement ouverte aux nouvelles opportunités.",
+        en: "Chaima Elfekir is a Digital Marketing Master's student at ESSECT in Tunis. She turns ideas into digital experiences through creativity, strategy and communication, and she is currently open to new opportunities.",
+        ar: "شيماء الفقير طالبة ماستر في التسويق الرقمي في ESSECT بتونس. تحوّل الأفكار إلى تجارب رقمية بفضل الإبداع والاستراتيجية والتواصل، وهي منفتحة حاليًا على فرص جديدة."
+      }
+    },
+    {
+      id: "education",
+      section: "about",
+      tags: ["study", "studies", "studying", "education", "degree", "diploma", "master", "bachelor",
+             "university", "school", "essect", "student", "formation", "etudes", "etude", "etudie",
+             "etudier", "licence", "what does she study", "what is she studying",
+             "master marketing digital", "universite",
+             "دراسة", "تعليم", "شهادة", "ماستر", "إجازة", "جامعة", "تكوين", "تدرس", "ماذا تدرس"],
+      answer: {
+        fr: "Elle est en Master Marketing Digital à l'ESSECT (depuis 2025), après une Licence en Marketing dans la même école (2022 – 2025).",
+        en: "She is doing a Master in Digital Marketing at ESSECT (from 2025), after a Bachelor in Marketing at the same school (2022 – 2025).",
+        ar: "تدرس ماستر التسويق الرقمي في ESSECT منذ 2025، بعد إجازة في التسويق من نفس المدرسة (2022 – 2025)."
+      }
+    },
+    {
+      id: "experience",
+      section: "experience",
+      tags: ["experience", "internship", "internships", "professional", "background", "career",
+             "companies", "where did she work", "stage", "stages", "experiences", "parcours",
+             "تجربة", "خبرة", "تدريب", "شركات", "مسار"],
+      answer: {
+        fr: "Elle a fait trois stages : Nanolab (juin – août 2026), MVPNest (juin – août 2025) et Talys Consulting (août 2023 puis juin – août 2024). Détail : Nanolab pour la recherche et la stratégie de contenu, MVPNest pour les campagnes et les réseaux sociaux, Talys pour la communication et la refonte de site.",
+        en: "She has done three internships: Nanolab (June – Aug 2026), MVPNest (June – Aug 2025) and Talys Consulting (Aug 2023, then June – Aug 2024). In short: Nanolab for research and content strategy, MVPNest for campaigns and social media, Talys for communication and a website revamp.",
+        ar: "أنجزت ثلاث تدريبات: Nanolab (جوان – أوت 2026)، MVPNest (جوان – أوت 2025)، وTalys Consulting (أوت 2023 ثم جوان – أوت 2024). باختصار: Nanolab للبحث واستراتيجية المحتوى، MVPNest للحملات وشبكات التواصل، وTalys للتواصل وتجديد الموقع."
+      }
+    },
+    {
+      id: "nanolab",
+      section: "experience",
+      tags: ["nanolab", "elbatima", "el batima", "btp", "construction", "stage nanolab",
+             "ننولاب", "نانولاب", "الباتيما", "البناء"],
+      answer: {
+        fr: "Chez Nanolab (juin – août 2026, stage marketing), elle a travaillé sur Elbatima, un projet de place de marché digitale dédié au BTP. Ses missions : recherche de marché et veille concurrentielle, personas et user journeys, stratégie digitale et de contenu, et sourcing de créateurs de contenu.",
+        en: "At Nanolab (June – Aug 2026, marketing intern) she worked on Elbatima, a BTP-focused digital marketplace project. Her missions: market research and competitive watch, personas and user journeys, digital and content strategy, and sourcing content creators.",
+        ar: "في Nanolab (جوان – أوت 2026، تدريب في التسويق) عملت على Elbatima، مشروع سوق رقمي موجّه لقطاع البناء. مهامها: بحث السوق واليقظة التنافسية، personas ورحلات المستخدم، استراتيجية رقمية واستراتيجية محتوى، والبحث عن صنّاع محتوى."
+      }
+    },
+    {
+      id: "mvpnest",
+      section: "experience",
+      tags: ["mvpnest", "mvp nest", "dawwerni", "dawwerni app", "loyalty", "campaign",
+             "campaigns", "social media", "stage mvpnest", "فيب نست", "دوّرني", "حملات"],
+      answer: {
+        fr: "Chez MVPNest (juin – août 2025, stage marketing), elle a analysé la performance marketing, mis en place et suivi des campagnes digitales, géré les réseaux sociaux et créé du contenu — dont les publications Dawwerni.",
+        en: "At MVPNest (June – Aug 2025, marketing intern) she analysed marketing performance, set up and followed digital campaigns, managed social media and created content — including the Dawwerni posts.",
+        ar: "في MVPNest (جوان – أوت 2025، تدريب في التسويق) حلّلت أداء التسويق، أعدّت وتابعت حملات رقمية، أدارت شبكات التواصل وأنتجت محتوى — بما في ذلك منشورات Dawwerni."
+      }
+    },
+    {
+      id: "talys",
+      section: "experience",
+      tags: ["talys", "talys consulting", "consulting", "revamp", "website revamp", "benchmark",
+             "editorial calendar", "reporting", "survey", "تاليس", "تجديد الموقع", "دراسة"],
+      answer: {
+        fr: "Chez Talys Consulting (août 2023, puis juin – août 2024, stage marketing & communication), elle a construit le plan d'action d'une refonte de site, réalisé un benchmark, du reporting réseaux sociaux, un calendrier éditorial, une enquête de satisfaction et une veille média Afrique.",
+        en: "At Talys Consulting (Aug 2023, then June – Aug 2024, marketing & communication intern) she built the action plan for a website revamp, ran a benchmark, social media reporting, an editorial calendar, a customer satisfaction survey and Africa media monitoring.",
+        ar: "في Talys Consulting (أوت 2023 ثم جوان – أوت 2024، تدريب في التسويق والتواصل) أعدّت خطة عمل لتجديد موقع، وأنجزت دراسة مرجعية، وتقارير شبكات التواصل، ورزنامة تحريرية، واستبيان رضا، ورصدًا إعلاميًا لإفريقيا."
+      }
+    },
+    {
+      id: "tools",
+      section: "skills",
+      tags: ["tools", "software", "toolbox", "figma", "canva", "power bi", "bi", "sql", "oracle",
+             "uml", "staruml", "flutterflow", "lovable", "automation", "tech", "technical",
+             "outils", "logiciels", "ادوات", "برامج", "تقني"],
+      answer: {
+        fr: "Ses outils : Figma, Oracle SQL, StarUML (UML), Power BI, FlutterFlow, Lovable et Canva, plus l'automatisation. Elle les utilise pour concevoir, analyser et construire.",
+        en: "Her tools: Figma, Oracle SQL, StarUML (UML), Power BI, FlutterFlow, Lovable and Canva, plus automation. She uses them to design, analyse and build.",
+        ar: "أدواتها: Figma، Oracle SQL، StarUML (UML)، Power BI، FlutterFlow، Lovable وCanva، إضافة إلى الأتمتة. تستخدمها للتصميم والتحليل والبناء."
+      }
+    },
+    {
+      id: "marketing-skills",
+      section: "skills",
+      tags: ["marketing skills", "content marketing", "competitive watch", "social media skills",
+             "skills", "skill", "competences", "marketing digital", "veille", "reseaux sociaux", "strategie",
+             "مهارات", "تسويق", "محتوى", "شبكات التواصل"],
+      answer: {
+        fr: "Côté marketing : automatisation, content marketing, veille concurrentielle et réseaux sociaux. Elle combine ça avec la stratégie de contenu et le storytelling.",
+        en: "On the marketing side: automation, content marketing, competitive watch and social media. She combines that with content strategy and storytelling.",
+        ar: "في التسويق: الأتمتة، تسويق المحتوى، اليقظة التنافسية وشبكات التواصل. وتجمع ذلك مع استراتيجية المحتوى والسرد القصصي."
+      }
+    },
+    {
+      id: "soft-skills",
+      section: "skills",
+      tags: ["strengths", "soft skills", "qualities", "personality", "leadership", "creativity",
+             "curiosity", "storytelling", "adaptability", "public speaking", "autonomy",
+             "qualites", "forces", "personnalite", "مهارات شخصية", "نقاط قوة", "قيادة", "ابداع"],
+      answer: {
+        fr: "Ses points forts : créativité, curiosité, pensée stratégique, storytelling, adaptabilité, leadership, prise de parole en public, et autonomie / initiative.",
+        en: "Her strengths: creativity, curiosity, strategic thinking, storytelling, adaptability, leadership, public speaking, and autonomy / initiative.",
+        ar: "نقاط قوتها: الإبداع، الفضول، التفكير الاستراتيجي، السرد القصصي، التكيّف، القيادة، التحدث أمام الجمهور، والاستقلالية والمبادرة."
+      }
+    },
+    {
+      id: "languages",
+      section: "skills",
+      tags: ["languages", "english", "french", "arabic", "speak", "langues", "langue",
+             "anglais", "francais", "arabe", "لغات", "انجليزية", "فرنسية", "عربية"],
+      answer: {
+        fr: "Elle parle arabe, français et anglais.",
+        en: "She speaks Arabic, French and English.",
+        ar: "تتحدث العربية والفرنسية والإنجليزية."
+      }
+    },
+    {
+      id: "ux-ui",
+      section: "skills",
+      tags: ["ux", "ui", "design", "ux/ui", "user experience", "wireframe", "prototype", "figma ux",
+             "experience utilisateur", "تصميم", "تجربة المستخدم"],
+      answer: {
+        fr: "Elle ne se présente pas comme designer UX/UI, mais elle travaille avec Figma, FlutterFlow et Lovable, et elle a réalisé des personas, des user journeys et un plan de refonte de site. C'est une base UX appliquée au marketing.",
+        en: "She doesn't present herself as a UX/UI designer, but she works with Figma, FlutterFlow and Lovable, and she has built personas, user journeys and a website revamp plan. That's an applied UX base, from the marketing side.",
+        ar: "لا تقدّم نفسها كمصممة UX/UI، لكنها تعمل بـ Figma وFlutterFlow وLovable، وأنجزت personas ورحلات مستخدم وخطة تجديد موقع. أي أساس UX مُطبّق من زاوية التسويق."
+      }
+    },
+    {
+      id: "projects",
+      section: "work",
+      tags: ["projects", "work", "portfolio", "realisations", "projets", "مشاريع", "اعمال"],
+      answer: {
+        fr: "Ses projets sont classés en deux dossiers : le travail de stage (Elbatima, les posts Dawwerni, les conseils avis Google, la visuel Journée de la femme, le teaser de lancement du site Talys) et les engagements/formation (Enactus, BookedIn).",
+        en: "Her projects sit in two folders: internship work (Elbatima, the Dawwerni posts, the Google reviews tips, the Women's Day visual, the Talys website launch teaser) and commitments/education (Enactus, BookedIn).",
+        ar: "مشاريعها موزّعة في ملفّين: أعمال التدريب (Elbatima، منشورات Dawwerni، نصائح تقييمات Google، تصميم يوم المرأة، تشويقية إطلاق موقع Talys) والأنشطة والتكوين (Enactus، BookedIn)."
+      }
+    },
+    {
+      id: "elbatima",
+      section: "work",
+      tags: ["elbatima", "el batima", "video", "3d", "architect", "generated video", "nanolab video",
+             "الباتيما", "فيديو", "ثلاثي الابعاد"],
+      answer: {
+        fr: "Elbatima, c'est le projet BTP de Nanolab. Elle a produit une vidéo de contenu pour les réseaux sociaux : un croquis d'architecte qui prend vie en 3D. Côté stratégie, elle a aussi travaillé la recherche de marché, les personas et la stratégie de contenu.",
+        en: "Elbatima is Nanolab's BTP project. She produced a social media video: an architect's sketch that comes to life in 3D. On the strategy side she also worked on market research, personas and content strategy.",
+        ar: "Elbatima هو مشروع Nanolab في قطاع البناء. أنتجت فيديو لشبكات التواصل: رسم معماري يتحوّل إلى 3D. وعلى مستوى الاستراتيجية عملت على بحث السوق والpersonas واستراتيجية المحتوى."
+      }
+    },
+    {
+      id: "dawwerni-compare",
+      section: "work",
+      tags: ["dawwerni", "loyalty cards", "this or that", "comparison", "comparatif", "carte fidelite",
+             "دوّرني", "بطاقات الولاء", "مقارنة"],
+      answer: {
+        fr: "Pour Dawwerni, elle a créé un post « This or That » en anglais et en arabe, qui compare ce que Dawwerni propose aux cartes de fidélité traditionnelles.",
+        en: "For Dawwerni she created a “This or That” post in English and Arabic, comparing what Dawwerni offers with traditional loyalty cards.",
+        ar: "لـ Dawwerni أنشأت منشور «This or That» بالإنجليزية والعربية، يقارن ما يقدّمه Dawwerni ببطاقات الولاء التقليدية."
+      }
+    },
+    {
+      id: "dawwerni-arabic",
+      section: "work",
+      tags: ["dawwerni arabic", "promo", "spin the wheel", "arabic post", "promotion", "roue",
+             "دوّرني بالعربي", "عجلة", "ترويج"],
+      answer: {
+        fr: "Elle a aussi écrit un post promotionnel en arabe pour Dawwerni : le client scanne, tourne la roue et gagne immédiatement — une façon de transformer une journée ordinaire en bon souvenir pour le commerce.",
+        en: "She also wrote an Arabic promotional post for Dawwerni: customers scan, spin the wheel and win instantly — turning an ordinary day into a happy memory for the shop.",
+        ar: "كما كتبت منشورًا ترويجيًا بالعربية لـ Dawwerni: العميل يمسح الرمز، يدوّر العجلة ويربح فورًا — لتحويل يوم عادي إلى ذكرى سعيدة للمتجر."
+      }
+    },
+    {
+      id: "google-reviews",
+      section: "work",
+      tags: ["google reviews", "reviews", "carousel", "tips", "avis google", "carrousel", "تقييمات", "نصائح"],
+      answer: {
+        fr: "Elle a conçu un carrousel pédagogique « 5 conseils » pour Dawwerni, qui explique pourquoi les avis Google comptent pour un commerce.",
+        en: "She designed a “5 tips” educational carousel for Dawwerni explaining why Google reviews matter for a business.",
+        ar: "صمّمت كاروسيل تعليمي «5 نصائح» لـ Dawwerni يشرح أهمية تقييمات Google لأي نشاط تجاري."
+      }
+    },
+    {
+      id: "womens-day",
+      section: "work",
+      tags: ["women", "womens day", "8 mars", "visual", "journee de la femme", "يوم المرأة", "تصميم"],
+      answer: {
+        fr: "Pour Talys, elle a créé un visuel de communication pour la Journée de la femme, publié sur les réseaux sociaux.",
+        en: "For Talys she created a Women's Day communication visual, published on social media.",
+        ar: "لصالح Talys أنشأت تصميمًا تواصليًا بمناسبة يوم المرأة، نُشر على شبكات التواصل."
+      }
+    },
+    {
+      id: "website-teaser",
+      section: "work",
+      tags: ["teaser", "launch", "website launch", "september 10", "lancement", "bande annonce",
+             "اطلاق", "تشويقية", "موقع"],
+      answer: {
+        fr: "Toujours chez Talys, elle a annoncé le lancement du site de l'entreprise le 10 septembre 2024 avec un teaser.",
+        en: "Also at Talys, she announced the company website launch on 10 September 2024 with a teaser.",
+        ar: "أيضًا في Talys، أعلنت عن إطلاق موقع الشركة في 10 سبتمبر 2024 عبر تشويقية."
+      }
+    },
+    {
+      id: "bookedin",
+      section: "work",
+      tags: ["bookedin", "reading journal", "lovable", "class project", "website project",
+             "بوكد إن", "مفكرة قراءة", "مشروع جامعي"],
+      answer: {
+        fr: "BookedIn est un projet de cours : un site généré avec l'outil IA Lovable, autour de sa propre idée — un journal de lecture — avec le message « Track Every Page, Treasure Every Story ».",
+        en: "BookedIn is a class project: a website generated with the AI tool Lovable, built around her own idea — a reading journal — with the message “Track Every Page, Treasure Every Story”.",
+        ar: "BookedIn مشروع جامعي: موقع أُنشئ بأداة الذكاء الاصطناعي Lovable حول فكرتها الخاصة — مفكرة قراءة — بشعار «Track Every Page, Treasure Every Story»."
+      }
+    },
+    {
+      id: "enactus",
+      section: "work",
+      tags: ["enactus", "club", "association", "project manager", "volunteer", "extracurricular",
+             "engagement", "إناكتس", "نادي", "جمعية", "مسؤولة مشاريع"],
+      answer: {
+        fr: "Elle est membre d'Enactus ESSECT depuis 2022, Project Manager au sein du département Projets & Prospection, membre de l'équipe pitch et intervenante au Grand Oral.",
+        en: "She has been an Enactus ESSECT member since 2022, a Project Manager in the Projects & Prospecting department, a pitch team member and a speaker at Le Grand Oral.",
+        ar: "عضو في Enactus ESSECT منذ 2022، ومديرة مشاريع في قسم المشاريع والاستقطاب، وعضو فريق العرض، ومتحدثة في Le Grand Oral."
+      }
+    },
+    {
+      id: "grand-oral",
+      section: "work",
+      tags: ["grand oral", "speaker", "public speaking", "conference", "2023", "خطابة", "محاضرة"],
+      answer: {
+        fr: "En 2023, elle est intervenue comme speaker au Grand Oral pour le compte du club Enactus ESSECT.",
+        en: "In 2023 she spoke at Le Grand Oral on behalf of the Enactus ESSECT club.",
+        ar: "في 2023 تحدثت في Le Grand Oral باسم نادي Enactus ESSECT."
+      }
+    },
+    {
+      id: "contact",
+      section: "contact",
+      tags: ["contact", "email", "mail", "phone", "linkedin", "reach", "hire", "get in touch",
+             "contacter", "coordonnees", "telephone", "تواصل", "بريد", "هاتف", "لينكد إن", "توظيف",
+             "أتواصل", "اتواصل", "التواصل", "كيف أتواصل"],
+      answer: {
+        fr: "Vous pouvez la joindre par email à elfekirchaima@gmail.com, par téléphone au +216 27 471 351, ou sur LinkedIn : linkedin.com/in/chaima-elfekir-315475245.",
+        en: "You can reach her by email at elfekirchaima@gmail.com, by phone on +216 27 471 351, or on LinkedIn: linkedin.com/in/chaima-elfekir-315475245.",
+        ar: "يمكنكم التواصل معها عبر البريد elfekirchaima@gmail.com، أو الهاتف ‎+216 27 471 351، أو LinkedIn: linkedin.com/in/chaima-elfekir-315475245."
+      }
+    },
+    {
+      id: "availability",
+      section: "contact",
+      tags: ["available", "availability", "opportunity", "opportunities", "internship offer",
+             "hiring", "recruiting", "open to", "disponible", "disponibilite", "opportunite",
+             "متاحة", "فرص", "تدريب", "توظيف"],
+      answer: {
+        fr: "Oui — elle est actuellement ouverte aux nouvelles opportunités et aux belles collaborations (stage, alternance, premier poste en marketing digital).",
+        en: "Yes — she is currently open to new opportunities and exciting collaborations (internship, apprenticeship, or a first digital marketing role).",
+        ar: "نعم — هي منفتحة حاليًا على الفرص الجديدة والتعاون المثمر (تدريب، تناوب، أو أول وظيفة في التسويق الرقمي)."
+      }
+    },
+    {
+      id: "cv",
+      section: "contact",
+      tags: ["cv", "resume", "download", "curriculum", "pdf", "cv file", "curriculum vitae",
+             "سيرة ذاتية", "سيرة", "سيرتها", "تحميل", "ملف", "هل يمكنني الحصول على سيرتها"],
+      answer: {
+        fr: "Son CV n'est pas téléchargeable directement sur le portfolio. Le plus simple : lui écrire à elfekirchaima@gmail.com et elle vous l'envoie.",
+        en: "Her CV isn't downloadable directly from the portfolio. The easiest way is to email her at elfekirchaima@gmail.com and she'll send it.",
+        ar: "سيرتها الذاتية غير متاحة للتحميل مباشرة على الموقع. الأسهل: مراسلتها على elfekirchaima@gmail.com وهي سترسلها لكم."
+      }
+    },
+    {
+      id: "location",
+      section: "contact",
+      tags: ["location", "where", "based", "tunis", "tunisia", "city", "remote", "lieu", "habite",
+             "الموقع", "تونس", "اين", "عن بعد"],
+      answer: {
+        fr: "Elle est basée à Tunis, en Tunisie (fuseau Africa/Tunis).",
+        en: "She is based in Tunis, Tunisia (Africa/Tunis timezone).",
+        ar: "توجد في تونس العاصمة (توقيت Africa/Tunis)."
+      }
+    },
+    {
+      id: "photography",
+      section: "about",
+      tags: ["photography", "photo", "hobby", "hobbies", "passion", "camera", "outside work",
+             "photographie", "loisir", "تصوير", "هواية", "شغف"],
+      answer: {
+        fr: "En dehors des cours, elle est Project Manager chez Enactus ESSECT et elle regarde le monde à travers un objectif : la photographie.",
+        en: "Beyond class she is a Project Manager at Enactus ESSECT, and she sees the world through a lens: photography.",
+        ar: "خارج الدراسة هي مديرة مشاريع في Enactus ESSECT، وترى العالم عبر عدسة: التصوير الفوتوغرافي."
+      }
+    },
+    {
+      id: "certifications",
+      section: "skills",
+      tags: ["certification", "certifications", "certificate", "certificates", "course", "courses",
+             "certificat", "certificats", "شهادات", "دورات"],
+      answer: {
+        fr: "Aucune certification n'est listée sur le portfolio pour l'instant — je préfère ne pas inventer. Si vous en avez besoin, demandez-lui directement.",
+        en: "No certification is listed on the portfolio yet — I'd rather not invent one. If you need details, ask her directly.",
+        ar: "لا توجد شهادة مذكورة على الموقع حتى الآن — وأفضّل عدم اختلاق أي معلومة. إن احتجتم تفاصيل، اسألوها مباشرة."
+      }
+    },
+    {
+      id: "motivation",
+      section: "about",
+      tags: ["why", "passionate", "passion", "motivation", "motivated", "drives", "curious",
+             "pourquoi", "passionnee", "motive", "لماذا", "شغف", "دافع", "فضول",
+             "يحفزها", "يحفز", "تحفيز", "ما الذي يحفزها"],
+      answer: {
+        fr: "Ce qui la motive, c'est la curiosité : comprendre ce qui fait qu'une marque se démarque, et trouver l'histoire derrière chaque stratégie. Elle aime expérimenter de nouvelles idées et transformer la réflexion créative en travail qui a du sens.",
+        en: "Curiosity drives her: understanding what makes a brand stand out, and finding the story behind every strategy. She loves experimenting with new ideas and turning creative thinking into meaningful work.",
+        ar: "ما يحفّزها هو الفضول: فهم ما يجعل العلامة التجارية مختلفة، واكتشاف الحكاية خلف كل استراتيجية. تحب تجربة أفكار جديدة وتحويل التفكير الإبداعي إلى عمل ذي معنى."
+      }
+    },
+    {
+      id: "collaboration",
+      section: "contact",
+      tags: ["why hire", "why should", "value", "what does she bring", "team", "collaborate",
+             "recruiter", "pourquoi elle", "valeur", "equipe", "لماذا توظيفها", "فريق", "قيمة"],
+      answer: {
+        fr: "Ce qu'elle apporte : une base marketing solide, trois stages terrain, une vraie culture contenu et réseaux sociaux, et une façon de travailler créative mais structurée (benchmark, personas, plan d'action, reporting).",
+        en: "What she brings: a solid marketing base, three field internships, real content and social media literacy, and a creative-but-structured way of working (benchmark, personas, action plan, reporting).",
+        ar: "ما تقدّمه: أساس تسويقي متين، ثلاث تدريبات ميدانية، إلمام حقيقي بالمحتوى وشبكات التواصل، وطريقة عمل إبداعية ومنظّمة (دراسة مرجعية، personas، خطة عمل، تقارير)."
+      }
+    },
+    {
+      id: "thanks",
+      section: "contact",
+      tags: ["thanks", "thank you", "bye", "goodbye", "merci", "au revoir", "شكرا", "وداعا", "الى اللقاء"],
+      answer: {
+        fr: "Avec plaisir ! Si vous voulez continuer la discussion, le plus direct reste elfekirchaima@gmail.com — elle répond vite. ✨",
+        en: "My pleasure! If you want to keep the conversation going, the most direct route is elfekirchaima@gmail.com — she replies fast. ✨",
+        ar: "بكل سرور! إن أردتم متابعة الحديث، الأسرع هو elfekirchaima@gmail.com — تجيب بسرعة. ✨"
+      }
+    }
+  ],
+
+  /* Suggested questions, per portfolio section, in the 3 site languages. */
+  suggestions: {
+    default: {
+      fr: ["Qui est Chaima ?", "Parle-moi de ses stages", "Quels sont ses projets ?"],
+      en: ["Who is Chaima?", "Tell me about her internships", "What are her projects?"],
+      ar: ["من هي شيماء؟", "حدّثني عن تدريباتها", "ما هي مشاريعها؟"]
+    },
+    home: {
+      fr: ["Qui est Chaima ?", "Que fait-elle ?", "Montre-moi ses projets"],
+      en: ["Who is Chaima?", "What does she do?", "Show me her projects"],
+      ar: ["من هي شيماء؟", "ماذا تعمل؟", "أرني مشاريعها"]
+    },
+    about: {
+      fr: ["Quel est son parcours ?", "Qu'est-ce qu'elle étudie ?", "Qu'est-ce qui la motive ?"],
+      en: ["What's her background?", "What is she studying?", "What drives her?"],
+      ar: ["ما هو مسارها؟", "ماذا تدرس؟", "ما الذي يحفّزها؟"]
+    },
+    experience: {
+      fr: ["Parle-moi de Nanolab", "Et MVPNest ?", "Qu'a-t-elle fait chez Talys ?"],
+      en: ["Tell me about Nanolab", "And MVPNest?", "What did she do at Talys?"],
+      ar: ["حدّثني عن Nanolab", "وماذا عن MVPNest؟", "ماذا فعلت في Talys؟"]
+    },
+    skills: {
+      fr: ["Quels outils utilise-t-elle ?", "Parle-t-elle anglais ?", "A-t-elle des compétences UX/UI ?"],
+      en: ["Which tools does she use?", "Does she speak English?", "Any UX/UI skills?"],
+      ar: ["ما الأدوات التي تستخدمها؟", "هل تتحدث الإنجليزية؟", "هل لديها مهارات UX/UI؟"]
+    },
+    work: {
+      fr: ["Explique-moi Elbatima", "Qu'est-ce que BookedIn ?", "Parle-moi des posts Dawwerni"],
+      en: ["Explain Elbatima to me", "What is BookedIn?", "Tell me about the Dawwerni posts"],
+      ar: ["اشرح لي Elbatima", "ما هو BookedIn؟", "حدّثني عن منشورات Dawwerni"]
+    },
+    contact: {
+      fr: ["Comment la contacter ?", "Est-elle disponible pour un stage ?", "Puis-je avoir son CV ?"],
+      en: ["How can I reach her?", "Is she available for an internship?", "Can I get her CV?"],
+      ar: ["كيف أتواصل معها؟", "هل هي متاحة لتدريب؟", "هل يمكنني الحصول على سيرتها؟"]
+    }
+  }
+};
+
+</script>
+<script id="chaima-agent-js">
+/* ============================================================================
+   Chaima Elfekir — Portfolio AI Agent
+   ----------------------------------------------------------------------------
+   Vanilla JS, no build step, no dependency. Works on GitHub Pages.
+
+   Two brains, one interface:
+     1. LOCAL  — grounded retrieval over knowledge.js (always available,
+                 zero cost, zero API key, never invents facts).
+     2. LLM    — optional. Set config.endpoint (Cloudflare Worker) and the
+                 agent gets natural language + memory + tool-like actions.
+                 If the Worker is down, it silently falls back to LOCAL.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var CFG = Object.assign({
+    endpoint: '',
+    model: 'gemini-2.5-flash',
+    maxTurns: 8,
+    proactive: true,
+    proactiveCooldown: 16000,
+    position: 'end',
+    avatar: '',
+    showBadge: true
+  }, window.CHAIMA_AGENT_CONFIG || {});
+
+  var KB = window.CHAIMA_KB;
+  if (!KB || !Array.isArray(KB.entries)) { return; }
+
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var el = function (tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) { n.className = cls; }
+    if (txt != null) { n.textContent = txt; }
+    return n;
+  };
+
+  /* ------------------------------------------------------------------ i18n */
+  var UI = {
+    fr: {
+      title: 'Rencontre Chaima !',
+      brand: 'Rencontre Chaima !',
+      brandSub: 'Ton guide IA personnel',
+      heroTitle: 'Bonjour ! 👋',
+      heroSub: 'Comment puis-je t\'aider aujourd\'hui ?',
+      placeholder: 'Pose ta question…',
+      send: 'Envoyer',
+      close: 'Fermer',
+      settings: 'Réglages',
+      restart: 'Recommencer la conversation',
+      grounded: 'Réponses basées sur le portfolio vérifié de Chaima.',
+      hint: 'Cliquez pour discuter',
+      you: 'Vous',
+      thinking: 'Chaima écrit…',
+      error: 'Je n\'arrive pas à répondre pour le moment. Réessayez, ou écrivez directement à elfekirchaima@gmail.com.',
+      unknown: 'Je n\'ai pas cette information dans le portfolio vérifié de Chaima — et je préfère ne rien inventer. Je peux vous parler de son parcours, de ses stages (Nanolab, MVPNest, Talys), de ses projets, de ses outils ou de ses contacts.',
+      more: 'Bien sûr — voici la suite :',
+      nav: 'Aller à la section',
+      mail: 'Écrire à Chaima',
+      copy: 'Copier l\'email',
+      copied: 'Email copié ✨',
+      chips: ['Qui est Chaima ?', 'Voir ses projets', 'Ses compétences', 'La contacter'],
+      bubbles: {
+        home: 'Bienvenue ! 👋 Posez-moi une question sur son parcours, ses stages ou ses projets.',
+        about: 'Envie de connaître la personne derrière ce portfolio ? Laissez-moi vous présenter Chaima !',
+        experience: 'On dirait que vous explorez son parcours pro ! Vous voulez savoir ce qu\'elle a appris pendant ses stages ?',
+        skills: 'Ses compétences vous intéressent ? Je vous montre les outils et technologies qu\'elle utilise !',
+        work: 'C\'est la partie la plus intéressante ! Voulez-vous que je vous présente un de ses projets ?',
+        contact: 'Vous pensez à contacter Chaima ? Je peux vous aider !'
+      }
+    },
+    en: {
+      title: 'Meet Chaima!',
+      brand: 'Meet Chaima!',
+      brandSub: 'Your Personal AI Guide',
+      heroTitle: 'Hello! 👋',
+      heroSub: 'How can I help you today?',
+      placeholder: 'Ask me anything…',
+      send: 'Send',
+      close: 'Close',
+      settings: 'Settings',
+      restart: 'Start a new conversation',
+      grounded: 'Answers grounded in Chaima\'s verified portfolio.',
+      hint: 'Tap to chat',
+      you: 'You',
+      thinking: 'Chaima is typing…',
+      error: 'I can\'t answer right now. Try again, or email elfekirchaima@gmail.com directly.',
+      unknown: 'I don\'t have that in Chaima\'s verified portfolio — and I\'d rather not make anything up. I can tell you about her background, her internships (Nanolab, MVPNest, Talys), her projects, her tools or how to reach her.',
+      more: 'Sure — here\'s the next bit:',
+      nav: 'Go to section',
+      mail: 'Email Chaima',
+      copy: 'Copy email',
+      copied: 'Email copied ✨',
+      chips: ['Tell me about yourself', 'View my projects', 'My skills', 'Contact me'],
+      bubbles: {
+        home: 'Welcome! 👋 Ask me anything about her background, internships or projects.',
+        about: 'Curious about the person behind this portfolio? Let me introduce you to Chaima!',
+        experience: 'Looks like you\'re exploring her professional journey! Want to discover what she learned during her internships?',
+        skills: 'Interested in her skills? Let me show you the tools and technologies she works with!',
+        work: 'Now we\'re getting to the interesting part! Would you like me to walk you through one of her projects?',
+        contact: 'Thinking about getting in touch with Chaima? I can help you with that!'
+      }
+    },
+    ar: {
+      title: 'تعرّف على شيماء!',
+      brand: 'تعرّف على شيماء!',
+      brandSub: 'دليلك الشخصي بالذكاء الاصطناعي',
+      heroTitle: 'مرحبًا! 👋',
+      heroSub: 'كيف يمكنني مساعدتك اليوم؟',
+      placeholder: 'اسأل عن أي شيء…',
+      send: 'إرسال',
+      close: 'إغلاق',
+      settings: 'الإعدادات',
+      restart: 'بدء محادثة جديدة',
+      grounded: 'إجابات مبنية على معرض أعمال شيماء الموثّق.',
+      hint: 'اضغط للمحادثة',
+      you: 'أنت',
+      thinking: 'شيماء تكتب…',
+      error: 'لا أستطيع الإجابة الآن. حاول مجددًا أو راسل elfekirchaima@gmail.com مباشرة.',
+      unknown: 'لا أملك هذه المعلومة في معرض أعمال شيماء الموثّق — وأفضّل ألا أختلق شيئًا. يمكنني الحديث عن مسارها، تدريباتها (Nanolab، MVPNest، Talys)، مشاريعها، أدواتها أو طرق التواصل معها.',
+      more: 'بالتأكيد — إليك التالي:',
+      nav: 'الانتقال إلى القسم',
+      mail: 'مراسلة شيماء',
+      copy: 'نسخ البريد',
+      copied: 'تم نسخ البريد ✨',
+      chips: ['من هي شيماء؟', 'اعرض مشاريعي', 'مهاراتي', 'تواصل معي'],
+      bubbles: {
+        home: 'أهلًا! 👋 اسألني عن مسارها أو تدريباتها أو مشاريعها.',
+        about: 'هل تريد معرفة الشخص وراء هذا المعرض؟ دعني أعرّفك بشيماء!',
+        experience: 'يبدو أنك تستكشف مسارها المهني! تريد معرفة ما تعلّمته خلال تدريباتها؟',
+        skills: 'مهاراتها تهمّك؟ دعني أريك الأدوات والتقنيات التي تستخدمها!',
+        work: 'هذا الجزء الأكثر تشويقًا! تريد أن أعرّفك على أحد مشاريعها؟',
+        contact: 'تفكّر في التواصل مع شيماء؟ يمكنني مساعدتك!'
+      }
+    }
+  };
+
+  function lang() {
+    var l = String(root.lang || 'fr').slice(0, 2).toLowerCase();
+    return UI[l] ? l : 'fr';
+  }
+  function t() { return UI[lang()]; }
+
+  /* -------------------------------------------------------- text helpers */
+  function normalize(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[\u060C\u061B\u061F\u066A-\u066D\u06D4]/g, ' ')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
+      .trim();
+  }
+
+  /* --------------------------------------------------------- local brain */
+  /* Arabic words carry articles and possessive/plural endings, so each word
+     is expanded into its plausible forms once ("مشاريعها" → "مشاريع").
+     Latin words are kept as-is. */
+  var AR_WORD = /[\u0600-\u06FF]/;
+  function wordForms(word) {
+    var forms = [word];
+    if (word.length < 4 || !AR_WORD.test(word)) { return forms; }
+    var w = word.replace(/^(وال|بال|كال|فال|ال|لل)/, '');
+    if (w !== word && w.length >= 3) { forms.push(w); }
+    for (var k = 0; k < 2; k += 1) {
+      var next = w.replace(/(ها|هم|هن|كم|كن|نا|ات|ين|ون|ه|ك|ي)$/, '');
+      if (next === w || next.length < 3) { break; }
+      w = next;
+      forms.push(w);
+    }
+    return forms;
+  }
+
+  var ENTRY_INDEX = KB.entries.map(function (e) {
+    var tags = [];
+    (e.tags || []).forEach(function (raw) {
+      var n = normalize(raw);
+      if (!n) { return; }
+      if (n.indexOf(' ') !== -1) { tags.push({ phrase: n }); return; }
+      wordForms(n).forEach(function (form) {
+        if (form.length >= 2) { tags.push({ word: form }); }
+      });
+    });
+    return { e: e, tags: tags, section: e.section || '' };
+  });
+
+  var NEXT = {
+    identity: 'experience', education: 'experience', experience: 'nanolab',
+    nanolab: 'elbatima', mvpnest: 'dawwerni-compare', talys: 'website-teaser',
+    tools: 'marketing-skills', 'marketing-skills': 'soft-skills', 'soft-skills': 'languages',
+    languages: 'ux-ui', 'ux-ui': 'projects', projects: 'elbatima',
+    elbatima: 'dawwerni-compare', 'dawwerni-compare': 'dawwerni-arabic',
+    'dawwerni-arabic': 'google-reviews', 'google-reviews': 'womens-day',
+    'womens-day': 'website-teaser', 'website-teaser': 'bookedin', bookedin: 'enactus',
+    enactus: 'grand-oral', 'grand-oral': 'projects', contact: 'availability',
+    availability: 'cv', cv: 'contact', location: 'availability',
+    photography: 'motivation', certifications: 'tools', motivation: 'photography',
+    collaboration: 'experience'
+  };
+
+  /* Light Arabic stemmer: drops the article and the common possessive/plural
+     endings, so "مشاريعها" meets the tag "مشاريع" and "الأدوات" meets "أدوات".
+     Latin words are left untouched. */
+  function scoreEntry(item, q) {
+    var seen = {};
+    q.split(' ').forEach(function (w) {
+      wordForms(w).forEach(function (form) { seen[form] = 1; });
+    });
+    var padded = ' ' + q + ' ';
+    var score = 0;
+    for (var i = 0; i < item.tags.length; i += 1) {
+      var tag = item.tags[i];
+      if (tag.phrase) {
+        if (padded.indexOf(' ' + tag.phrase + ' ') !== -1) {
+          score += 2 + Math.min(tag.phrase.length, 14) * 0.22 + (tag.phrase.split(' ').length - 1) * 1.2;
+        }
+        continue;
+      }
+      if (seen[tag.word]) {
+        score += 2 + Math.min(tag.word.length, 14) * 0.22;
+      }
+    }
+    if (item.section && item.section === state.section) { score += 0.6; }
+    return score;
+  }
+
+  function bestEntry(q) {
+    var best = null, bestScore = 0;
+    ENTRY_INDEX.forEach(function (item) {
+      var s = scoreEntry(item, q);
+      if (s > bestScore) { bestScore = s; best = item.e; }
+    });
+    return bestScore >= 2.2 ? best : null;
+  }
+
+  var MORE_RE = /^(more|tell me more|and|and then|go on|continue|why|how|really|hmm|ok|okay|et alors|et apres|plus|encore|continue|pourquoi|comment|المزيد|زيد|واكثر|و بعد|لماذا|كيف|طيب)\b/;
+
+  function isFollowUp(q) {
+    return q.length < 46 && MORE_RE.test(q);
+  }
+
+  function localAnswer(question, opts) {
+    opts = opts || {};
+    var q = normalize(question);
+    var langNow = lang();
+    var entry = bestEntry(q);
+
+    if (!entry && (opts.followUp || isFollowUp(q)) && state.lastEntry) {
+      var nid = NEXT[state.lastEntry.id];
+      var next = nid && KB.entries.filter(function (e) { return e.id === nid; })[0];
+      if (next) {
+        return { text: t().more + '\n\n' + next.answer[langNow], entry: next };
+      }
+      return { text: state.lastEntry.answer[langNow], entry: state.lastEntry };
+    }
+
+    if (!entry) { return { text: t().unknown, entry: null, miss: true }; }
+    return { text: entry.answer[langNow], entry: entry };
+  }
+
+  /* ------------------------------------------------------------- state */
+  var state = {
+    open: false,
+    busy: false,
+    section: 'home',
+    history: [],
+    lastEntry: null,
+    seen: {},
+    mutedUntil: 0,
+    lastProactive: 0,
+    gen: 0,
+    stream: null
+  };
+
+  /* -------------------------------------------------------------- avatar */
+  var BASE_ID = 'wvbase';
+
+  /* The portfolio already draws the character's eyelids (PNG + lash line).
+     Copy the real groups so blinking looks exactly like the hero avatar. */
+  function lidGroup(eye) {
+    var g = document.querySelector('.lid[data-eye="' + eye + '"]');
+    if (!g) { return ''; }
+    var html = g.outerHTML;
+    html = html.replace(/class="lid"/, 'class="ca-lid"');
+    html = html.replace(/\sstyle="[^"]*"/i, '');
+    return html;
+  }
+
+  function avatarSVG(unique) {
+    var p = 'ca' + unique + '-';
+    return '' +
+      '<svg class="ca-av" viewBox="235 115 560 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+      '<clipPath id="' + p + 'clip"><circle cx="515" cy="395" r="275"/></clipPath>' +
+      '<clipPath id="' + p + 'il"><ellipse cx="457" cy="410" rx="36" ry="20" transform="rotate(-4 457 410)"/></clipPath>' +
+      '<clipPath id="' + p + 'ir"><ellipse cx="590" cy="369" rx="37" ry="22" transform="rotate(-22 590 369)"/></clipPath>' +
+      '<clipPath id="' + p + 'iL"><circle cx="464" cy="409.5" r="25"/></clipPath>' +
+      '<clipPath id="' + p + 'iR"><circle cx="592" cy="371" r="21"/></clipPath>' +
+      '<mask id="' + p + 'mL" maskUnits="userSpaceOnUse" x="377" y="350" width="160" height="120">' +
+      '<ellipse cx="457" cy="410" rx="37" ry="21" transform="rotate(-4 457 410)" fill="#fff"/>' +
+      '<ellipse cx="457" cy="416" rx="38" ry="20" transform="rotate(-4 457 410)" fill="#000"/></mask>' +
+      '<mask id="' + p + 'mR" maskUnits="userSpaceOnUse" x="510" y="309" width="160" height="120">' +
+      '<ellipse cx="590" cy="369" rx="38" ry="23" transform="rotate(-22 590 369)" fill="#fff"/>' +
+      '<ellipse cx="590" cy="377" rx="39" ry="22" transform="rotate(-22 590 369)" fill="#000"/></mask>' +
+      '<radialGradient id="' + p + 'gL" cx="50%" cy="62%" r="70%"><stop offset="0" stop-color="#f2ebe7"/><stop offset=".65" stop-color="#cdbfb8"/><stop offset="1" stop-color="#8c7a72"/></radialGradient>' +
+      '<radialGradient id="' + p + 'gR" cx="50%" cy="62%" r="70%"><stop offset="0" stop-color="#f2ebe7"/><stop offset=".65" stop-color="#cdbfb8"/><stop offset="1" stop-color="#8c7a72"/></radialGradient>' +
+      '</defs>' +
+      '<circle cx="515" cy="395" r="275" fill="#FFE3EE"/>' +
+      '<g clip-path="url(#' + p + 'clip)">' +
+      '<g class="ca-body">' +
+      '<use href="#' + BASE_ID + '"/>' +
+      '<g><ellipse cx="457" cy="410" rx="36" ry="20" transform="rotate(-4 457 410)" fill="url(#' + p + 'gL)"/>' +
+      '<g clip-path="url(#' + p + 'il)"><g class="ca-iris" data-eye="L"><g clip-path="url(#' + p + 'iL)"><use href="#' + BASE_ID + '"/></g></g></g>' +
+      '<g mask="url(#' + p + 'mL)"><use href="#' + BASE_ID + '"/></g></g>' +
+      '<g><ellipse cx="590" cy="369" rx="37" ry="22" transform="rotate(-22 590 369)" fill="url(#' + p + 'gR)"/>' +
+      '<g clip-path="url(#' + p + 'ir)"><g class="ca-iris" data-eye="R"><g clip-path="url(#' + p + 'iR)"><use href="#' + BASE_ID + '"/></g></g></g>' +
+      '<g mask="url(#' + p + 'mR)"><use href="#' + BASE_ID + '"/></g></g>' +
+      lidGroup('L') +
+      lidGroup('R') +
+      '</g>' +
+      '</g>' +
+      '<circle class="ca-ring" cx="515" cy="395" r="275" fill="none" stroke="#8A2F52" stroke-width="18"/>' +
+      '</svg>';
+  }
+
+  var avatarSeq = 0;
+  function artMarkup(unique) {
+    if (CFG.avatar) {
+      return '<img class="ca-img" src="' + CFG.avatar + '" alt="" loading="lazy">';
+    }
+    return avatarSVG(unique);
+  }
+
+  function miniAvatar() {
+    var box = el('span', 'ca-msg-av');
+    if (CFG.avatar) {
+      box.innerHTML = '<img class="ca-img" src="' + CFG.avatar + '" alt="" loading="lazy">';
+      return box;
+    }
+    var p = 'caMini' + (++avatarSeq);
+    box.innerHTML = '<svg viewBox="235 115 560 560" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+      '<defs><clipPath id="' + p + '"><circle cx="515" cy="395" r="275"/></clipPath></defs>' +
+      '<circle cx="515" cy="395" r="275" fill="#FFE3EE"/>' +
+      '<g clip-path="url(#' + p + ')"><use href="#' + BASE_ID + '"/></g>' +
+      '<circle class="ca-ring" cx="515" cy="395" r="275" fill="none" stroke="#8A2F52" stroke-width="14"/>' +
+      '</svg>';
+    return box;
+  }
+
+  /* ----------------------------------------------------------------- DOM */
+  var wrap = el('div', 'ca-root');
+  wrap.setAttribute('data-position', CFG.position === 'end' ? 'end' : 'start');
+  wrap.setAttribute('data-badge', CFG.showBadge ? 'on' : 'off');
+
+  var ICON = {
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10 3.05V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.55.73.93 1.32.96H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.04z"/></svg>',
+    restart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3.1-6.8"/><path d="M3 4v5h5"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-6A3.5 3.5 0 0 0 3 6.5v6A2.5 2.5 0 0 0 5.5 15"/></svg>',
+    person: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a3 3 0 0 1 3-3h3l2 2h7a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>',
+    wave: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="9" width="3" height="6" rx="1.5"/><rect x="10.5" y="5.5" width="3" height="13" rx="1.5"/><rect x="17" y="8" width="3" height="8" rx="1.5"/></svg>'
+  };
+
+  var panel = el('section', 'ca-panel');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'false');
+  panel.setAttribute('aria-label', t().title);
+  panel.setAttribute('aria-hidden', 'true');
+  panel.inert = true;
+
+  var top = el('header', 'ca-top');
+  var btnClose = el('button', 'ca-x', '×');
+  btnClose.type = 'button';
+  btnClose.setAttribute('aria-label', t().close);
+  var brand = el('div', 'ca-brand');
+  var brandName = el('b', null, t().brand);
+  var brandSub = el('span', null, t().brandSub);
+  brand.appendChild(brandName);
+  brand.appendChild(brandSub);
+  var btnGear = el('button', 'ca-gear');
+  btnGear.type = 'button';
+  btnGear.setAttribute('aria-label', t().settings);
+  btnGear.setAttribute('aria-expanded', 'false');
+  btnGear.innerHTML = ICON.gear;
+  top.appendChild(btnClose);
+  top.appendChild(brand);
+  top.appendChild(btnGear);
+
+  var hero = el('div', 'ca-hero');
+  var heroTitle = el('h1', 'ca-hero-title', t().heroTitle);
+  var heroSub = el('p', 'ca-hero-sub', t().heroSub);
+  var figure = el('div', 'ca-hero-figure');
+  var orb = el('div', 'ca-orb');
+  orb.innerHTML = artMarkup('H');
+  var glass = el('div', 'ca-glass');
+  glass.innerHTML = ICON.wave;
+  figure.appendChild(orb);
+  figure.appendChild(glass);
+  hero.appendChild(heroTitle);
+  hero.appendChild(heroSub);
+  hero.appendChild(figure);
+
+  var log = el('div', 'ca-log');
+  log.setAttribute('role', 'log');
+  log.setAttribute('aria-live', 'polite');
+  log.setAttribute('aria-relevant', 'additions');
+
+  var compose = el('div', 'ca-compose');
+  var form = el('form', 'ca-field');
+  var input = el('input', 'ca-input');
+  input.type = 'text';
+  input.autocomplete = 'off';
+  input.maxLength = 400;
+  input.placeholder = t().placeholder;
+  input.setAttribute('aria-label', t().placeholder);
+  var send = el('button', 'ca-send');
+  send.type = 'submit';
+  send.setAttribute('aria-label', t().send);
+  send.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-8-8-4z"/></svg>';
+  form.appendChild(input);
+  form.appendChild(send);
+  var chips = el('div', 'ca-chips');
+  compose.appendChild(form);
+  compose.appendChild(chips);
+
+  var menu = el('div', 'ca-menu');
+  menu.hidden = true;
+  function menuBtn(icon, label) {
+    var b = el('button');
+    b.type = 'button';
+    b.innerHTML = icon;
+    b.appendChild(el('span', null, label));
+    return b;
+  }
+  var miRestart = menuBtn(ICON.restart, t().restart);
+  var miMail = menuBtn(ICON.mail, t().mail);
+  var miCopy = menuBtn(ICON.copy, t().copy);
+  var menuNote = el('div', 'ca-menu-note', t().grounded);
+  menu.appendChild(miRestart);
+  menu.appendChild(miMail);
+  menu.appendChild(miCopy);
+  menu.appendChild(menuNote);
+
+  panel.appendChild(top);
+  panel.appendChild(hero);
+  panel.appendChild(log);
+  panel.appendChild(compose);
+  panel.appendChild(menu);
+
+  var buddy = el('button', 'ca-buddy');
+  buddy.type = 'button';
+  buddy.setAttribute('aria-expanded', 'false');
+  buddy.setAttribute('aria-label', t().title);
+  var buddyInner = el('div', 'ca-buddy-inner');
+  buddyInner.innerHTML = artMarkup('B');
+  var halo = el('span', 'ca-halo');
+  var online = el('span', 'ca-online');
+  var aiTag = el('span', 'ca-ai', 'AI');
+  buddy.appendChild(buddyInner);
+  buddy.appendChild(halo);
+  buddy.appendChild(online);
+  buddy.appendChild(aiTag);
+
+  var bubble = el('div', 'ca-bubble');
+  bubble.setAttribute('role', 'status');
+
+  wrap.appendChild(panel);
+  wrap.appendChild(bubble);
+  wrap.appendChild(buddy);
+
+  function mount() {
+    if (!document.body) { return setTimeout(mount, 60); }
+    document.body.appendChild(wrap);
+    initObserver();
+    initAvatarMotion();
+    updateChips();
+    if (CFG.proactive !== false) {
+      setTimeout(function () {
+        if (state.open || state.section !== 'home' || bubble.classList.contains('on')) { return; }
+        showBubble(t().bubbles.home, 9000);
+      }, 3200);
+    }
+  }
+
+  /* ---------------------------------------------------------- rendering */
+  function linkify(text) {
+    var frag = document.createDocumentFragment();
+    var re = /(https?:\/\/[^\s<>()]+|[\w.+-]+@[\w-]+\.[\w.-]+|linkedin\.com\/[^\s<>()]+)/gi;
+    var last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) { frag.appendChild(document.createTextNode(text.slice(last, m.index))); }
+      var raw = m[0].replace(/[.,;:)]+$/, '');
+      var trail = m[0].slice(raw.length);
+      var a = document.createElement('a');
+      if (raw.indexOf('@') !== -1 && raw.indexOf('http') !== 0) {
+        a.href = 'mailto:' + raw;
+      } else if (/^linkedin\.com/i.test(raw)) {
+        a.href = 'https://' + raw;
+      } else {
+        a.href = raw;
+      }
+      a.textContent = raw;
+      if (/^https?:/i.test(a.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+      frag.appendChild(a);
+      if (trail) { frag.appendChild(document.createTextNode(trail)); }
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) { frag.appendChild(document.createTextNode(text.slice(last))); }
+    return frag;
+  }
+
+  function richText(text) {
+    var box = document.createDocumentFragment();
+    var lines = String(text).split(/\n+/);
+    var list = null;
+    lines.forEach(function (raw) {
+      var line = raw.trim();
+      if (!line) { list = null; return; }
+      var bullet = /^[-*•]\s+(.*)$/.exec(line);
+      if (bullet) {
+        if (!list) { list = el('ul'); box.appendChild(list); }
+        var li = el('li');
+        li.appendChild(inline(bullet[1]));
+        list.appendChild(li);
+        return;
+      }
+      list = null;
+      var p = el('p');
+      p.appendChild(inline(line));
+      box.appendChild(p);
+    });
+    return box;
+  }
+
+  function inline(text) {
+    var frag = document.createDocumentFragment();
+    var re = /\*\*([^*]+)\*\*/g;
+    var last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) { frag.appendChild(linkify(text.slice(last, m.index))); }
+      frag.appendChild(el('strong', null, m[1]));
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) { frag.appendChild(linkify(text.slice(last))); }
+    return frag;
+  }
+
+  function actionRow(actions) {
+    var row = el('div', 'ca-acts');
+    actions.forEach(function (a) {
+      if (!a) { return; }
+      var b = el('button', 'ca-act', a.label);
+      b.type = 'button';
+      b.addEventListener('click', a.run);
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function addMsg(role, text, opts) {
+    opts = opts || {};
+    var msg = el('div', 'ca-msg ' + role);
+    if (role === 'bot') { msg.appendChild(miniAvatar()); }
+    if (role === 'sys') {
+      msg.textContent = text;
+      log.appendChild(msg);
+      return msg;
+    }
+    var body = el('div', 'ca-msg-body');
+    body.appendChild(richText(text));
+    if (opts.actions && opts.actions.length) { body.appendChild(actionRow(opts.actions)); }
+    msg.appendChild(body);
+    log.appendChild(msg);
+    if (!reduce) { msg.classList.add('in'); }
+    scrollLog();
+    return msg;
+  }
+
+  /* streams the answer into the bubble word-chunk by word-chunk, so the
+     conversation feels live even when the local brain answers instantly. */
+  function addStreamingBot(text, actions, done) {
+    var msg = el('div', 'ca-msg bot');
+    msg.appendChild(miniAvatar());
+    var body = el('div', 'ca-msg-body');
+    msg.appendChild(body);
+    log.appendChild(msg);
+    if (!reduce) { msg.classList.add('in'); }
+    scrollLog();
+
+    var end = function () {
+      if (actions && actions.length) { body.appendChild(actionRow(actions)); }
+      scrollLog();
+      if (done) { done(); }
+    };
+
+    if (reduce || text.length < 48) {
+      body.appendChild(richText(text));
+      end();
+      return;
+    }
+
+    var step = Math.max(14, Math.ceil(text.length / 9));
+    var shown = 0;
+    clearInterval(state.stream);
+    state.stream = setInterval(function () {
+      shown = Math.min(text.length, shown + step);
+      body.textContent = '';
+      body.appendChild(richText(text.slice(0, shown)));
+      scrollLog();
+      if (shown >= text.length) {
+        clearInterval(state.stream);
+        state.stream = null;
+        end();
+      }
+    }, 66);
+  }
+
+  function scrollLog() {
+    requestAnimationFrame(function () { log.scrollTop = log.scrollHeight; });
+  }
+
+  function typing(on) {
+    var cur = $('.ca-typing', log);
+    if (on) {
+      if (cur) { return; }
+      var ty = el('div', 'ca-typing');
+      ty.setAttribute('aria-label', t().thinking);
+      ty.appendChild(miniAvatar());
+      var dots = el('div', 'ca-typing-bubble');
+      dots.appendChild(el('i'));
+      dots.appendChild(el('i'));
+      dots.appendChild(el('i'));
+      ty.appendChild(dots);
+      log.appendChild(ty);
+      scrollLog();
+    } else if (cur) { cur.remove(); }
+  }
+
+  var CHIP_SECTIONS = ['about', 'work', 'skills', 'contact'];
+  var CHIP_ICONS = ['person', 'folder', 'spark', 'mail'];
+
+  /* Labels follow the requested design; queries are the grounded wording the
+     local brain understands best in each language. */
+  var CHIP_QUERIES = {
+    fr: ['Qui est Chaima ?', 'Montre-moi ses projets', 'Quelles sont ses compétences ?', 'Comment contacter Chaima ?'],
+    en: ['Tell me about Chaima', 'Show me her projects', 'What are her skills?', 'How can I contact Chaima?'],
+    ar: ['من هي شيماء؟', 'اعرض مشاريعها', 'ما هي مهاراتها؟', 'كيف أتواصل مع شيماء؟']
+  };
+
+  function updateChips() {
+    chips.textContent = '';
+    var queries = CHIP_QUERIES[lang()] || CHIP_QUERIES.en;
+    t().chips.forEach(function (label, i) {
+      var b = el('button', 'ca-chip');
+      b.type = 'button';
+      b.innerHTML = ICON[CHIP_ICONS[i]];
+      b.appendChild(el('span', null, label));
+      if (state.section === CHIP_SECTIONS[i]) { b.classList.add('is-on'); }
+      b.addEventListener('click', function () { sendMessage(queries[i], label); });
+      chips.appendChild(b);
+    });
+  }
+
+  /* -------------------------------------------------------------- actions */
+  function actionsFor(entry) {
+    var acts = [];
+    if (!entry) { return acts; }
+    if (entry.section && entry.section !== state.section) {
+      acts.push({
+        label: '↗ ' + t().nav + ' · ' + sectionLabel(entry.section),
+        run: function () { goSection(entry.section); }
+      });
+    }
+    if (entry.id === 'contact' || entry.id === 'availability' || entry.id === 'cv' || entry.id === 'collaboration') {
+      acts.push({ label: '✉ ' + t().mail, run: function () { window.location.href = 'mailto:' + KB.profile.email + '?subject=' + encodeURIComponent('Hello Chaima 👋'); } });
+      acts.push({ label: '⧉ ' + t().copy, run: copyEmail });
+    }
+    return acts;
+  }
+
+  function sectionLabel(sec) {
+    var map = {
+      fr: { about: 'À propos', experience: 'Parcours', skills: 'Compétences', work: 'Projets', contact: 'Contact', home: 'Accueil' },
+      en: { about: 'About', experience: 'Experience', skills: 'Skills', work: 'Projects', contact: 'Contact', home: 'Home' },
+      ar: { about: 'نبذة', experience: 'المسار', skills: 'المهارات', work: 'المشاريع', contact: 'التواصل', home: 'الرئيسية' }
+    };
+    return (map[lang()] || map.en)[sec] || sec;
+  }
+
+  function goSection(sec) {
+    var meta = KB.sections[sec];
+    var target = meta && document.querySelector(meta.hash);
+    hideBubble();
+    if (!target) { return; }
+    var jump = function () {
+      var html = document.documentElement;
+      var prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
+      window.scrollTo(0, Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - 80));
+      html.style.scrollBehavior = prev;
+    };
+    if (reduce || document.hidden) {
+      jump();
+    } else {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      /* some browsers pause smooth scrolling (hidden tab, low-power mode) */
+      setTimeout(function () {
+        var top = target.getBoundingClientRect().top;
+        if (top >= 56 && top <= 110) { return; }
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        if (window.pageYOffset >= max - 2) { return; }
+        jump();
+      }, 750);
+    }
+    /* on phones the panel covers the page: get out of the way */
+    if (window.innerWidth <= 560) { closePanel(); }
+  }
+
+  function copyEmail() {
+    var mail = KB.profile.email;
+    var done = function () {
+      showBubble(t().copied, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(mail).then(done, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = mail;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+      ta.remove();
+      done();
+    }
+  }
+
+  /* ---------------------------------------------------------------- panel */
+  var panelSnap;
+  function openPanel() {
+    if (state.open) { return; }
+    state.open = true;
+    wrap.classList.add('panel-open');
+    clearTimeout(panelSnap);
+    panel.classList.remove('ca-snap');
+    panel.classList.add('open');
+    panelSnap = setTimeout(function () {
+      if (state.open) { panel.classList.add('ca-snap'); }
+    }, 480);
+    panel.inert = false;
+    panel.setAttribute('aria-hidden', 'false');
+    buddy.setAttribute('aria-expanded', 'true');
+    wrap.classList.remove('has-news');
+    hideBubble();
+    updateChips();
+    scrollLog();
+    setTimeout(function () { input.focus({ preventScroll: true }); }, 140);
+  }
+
+  function closePanel() {
+    var hadFocus = panel.contains(document.activeElement);
+    state.open = false;
+    clearTimeout(panelSnap);
+    panel.classList.remove('ca-snap');
+    wrap.classList.remove('panel-open');
+    panel.classList.remove('open');
+    panel.inert = true;
+    panel.setAttribute('aria-hidden', 'true');
+    buddy.setAttribute('aria-expanded', 'false');
+    menu.hidden = true;
+    btnGear.setAttribute('aria-expanded', 'false');
+    panelSnap = setTimeout(function () {
+      if (!state.open) { panel.classList.add('ca-snap'); }
+    }, 480);
+    if (hadFocus) { buddy.focus({ preventScroll: true }); }
+    state.mutedUntil = Date.now() + 45000;
+  }
+
+  /* ----------------------------------------------------------- bubble UI */
+  var bubbleTimer;
+  function showBubble(html, holdMs) {
+    bubble.textContent = '';
+    bubble.appendChild(richText(html));
+    var hint = el('span', 'ca-bubble-hint', t().hint + ' →');
+    bubble.appendChild(hint);
+    bubble.classList.add('on');
+    wrap.classList.add('has-news');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(hideBubble, holdMs || 9000);
+  }
+  function hideBubble() {
+    bubble.classList.remove('on');
+    wrap.classList.remove('has-news');
+    clearTimeout(bubbleTimer);
+  }
+
+  /* ------------------------------------------------------------- sections */
+  var SECTION_IDS = ['home', 'about', 'experience', 'skills', 'work', 'contact'];
+
+  function sectionAtCenter() {
+    var cy = window.innerHeight * 0.5;
+    for (var i = 0; i < SECTION_IDS.length; i += 1) {
+      var node = document.getElementById(SECTION_IDS[i]);
+      if (!node) { continue; }
+      var r = node.getBoundingClientRect();
+      if (r.top <= cy && r.bottom > cy) { return SECTION_IDS[i]; }
+    }
+    return state.section;
+  }
+
+  function syncSection() {
+    var id = sectionAtCenter();
+    if (id && id !== state.section) { onSection(id); }
+  }
+
+  var scrollTick = false;
+  function onScrollSection() {
+    if (scrollTick) { return; }
+    scrollTick = true;
+    var done = false;
+    var run = function () {
+      if (done) { return; }
+      done = true;
+      scrollTick = false;
+      syncSection();
+    };
+    requestAnimationFrame(run);
+    setTimeout(run, 120); // rAF can be paused in background tabs
+  }
+
+  function initObserver() {
+    window.addEventListener('scroll', onScrollSection, { passive: true });
+    window.addEventListener('resize', syncSection, { passive: true });
+    /* safety net: anchor jumps and browser quirks do not always emit scroll */
+    setInterval(syncSection, 1000);
+    if (!('IntersectionObserver' in window)) { return; }
+    var io = new IntersectionObserver(function () { syncSection(); },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+    SECTION_IDS.forEach(function (id) {
+      var node = document.getElementById(id);
+      if (node) { io.observe(node); }
+    });
+  }
+
+  function onSection(id) {
+    state.section = id;
+    updateChips();
+    if (CFG.proactive === false) { return; }
+    if (state.open || Date.now() < state.mutedUntil) { return; }
+    if (id === 'home' || state.seen[id]) { return; }
+    if (Date.now() - state.lastProactive < CFG.proactiveCooldown) { return; }
+    state.seen[id] = true;
+    state.lastProactive = Date.now();
+    var msg = t().bubbles[id];
+    if (!msg) { return; }
+    setTimeout(function () { if (!state.open) { showBubble(msg); } }, 420);
+  }
+
+  /* --------------------------------------------------------------- avatar */
+  function initAvatarMotion() {
+    var pairs = [];
+    Array.prototype.forEach.call(wrap.querySelectorAll('.ca-av'), function (svg) {
+      pairs.push({
+        svg: svg,
+        iL: $('.ca-iris[data-eye="L"]', svg),
+        iR: $('.ca-iris[data-eye="R"]', svg),
+        lL: $('.ca-lid[data-eye="L"]', svg),
+        lR: $('.ca-lid[data-eye="R"]', svg)
+      });
+    });
+    if (!pairs.length) { return; }
+
+    /* blink — every avatar on screen (launcher, hero, messages) */
+    function blink() {
+      pairs.forEach(function (p) {
+        [p.lL, p.lR].forEach(function (n) { if (n) { n.classList.add('on'); } });
+      });
+      setTimeout(function () {
+        pairs.forEach(function (p) {
+          [p.lL, p.lR].forEach(function (n) { if (n) { n.classList.remove('on'); } });
+        });
+      }, 130);
+      setTimeout(blink, 2400 + Math.random() * 3800);
+    }
+    if (!reduce) { setTimeout(blink, 2200); }
+
+    /* wink (used by the "thanks" entry) */
+    wrap.addEventListener('ca:wink', function () {
+      var p = pairs[0];
+      if (!p) { return; }
+      if (p.lR) { p.lR.classList.add('on'); setTimeout(function () { p.lR.classList.remove('on'); }, 420); }
+      if (p.lL) { p.lL.classList.add('on'); setTimeout(function () { p.lL.classList.remove('on'); }, 120); }
+    });
+
+    /* eyes follow the pointer on the big hero avatar */
+    var heroPair = pairs.filter(function (p) { return orb.contains(p.svg); })[0];
+    if (reduce || !heroPair) { return; }
+    var mx = window.innerWidth / 2, my = window.innerHeight / 2;
+    var tx = 0, ty = 0, cx = 0, cy = 0, idle = 0;
+    window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; idle = 0; }, { passive: true });
+    setInterval(function () {
+      idle += 1;
+      if (idle > 4) { tx = (Math.random() - .5) * .8; ty = (Math.random() - .5) * .5; }
+    }, 2600);
+    (function loop() {
+      var r = heroPair.svg.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < window.innerHeight) {
+        var gx = r.left + r.width * .5, gy = r.top + r.height * .42;
+        var nx = (mx - gx) / (window.innerWidth * .5);
+        var ny = (my - gy) / (window.innerHeight * .55);
+        nx = Math.max(-1, Math.min(1, nx));
+        ny = Math.max(-1, Math.min(1, ny));
+        if (idle <= 4) { tx = nx; ty = ny; }
+        cx += (tx - cx) * .1;
+        cy += (ty - cy) * .1;
+        if (heroPair.iL) { heroPair.iL.setAttribute('transform', 'translate(' + (cx * 3.2).toFixed(2) + ',' + (cy * 1.5).toFixed(2) + ')'); }
+        if (heroPair.iR) { heroPair.iR.setAttribute('transform', 'translate(' + (cx * 4).toFixed(2) + ',' + (cy * 2).toFixed(2) + ')'); }
+      }
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  /* ------------------------------------------------------------ LLM brain */
+  function kbPayload() {
+    var l = lang();
+    return KB.entries.map(function (e) {
+      return { id: e.id, section: e.section, tags: e.tags, answer: e.answer[l] || e.answer.en };
+    });
+  }
+
+  function askLLM(question) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 25000);
+    var payload = {
+      lang: lang(),
+      section: state.section,
+      owner: KB.profile.name,
+      messages: state.history.slice(-CFG.maxTurns * 2),
+      kb: kbPayload()
+    };
+    return fetch(CFG.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal
+    }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) { throw new Error('HTTP ' + r.status); }
+      return r.json();
+    }).then(function (data) {
+      if (!data || typeof data.reply !== 'string' || !data.reply.trim()) { throw new Error('empty'); }
+      return data.reply.trim();
+    }).catch(function (err) {
+      clearTimeout(timer);
+      console.warn('[Chaima agent] LLM unavailable, using local brain:', err && err.message);
+      return null;
+    });
+  }
+
+  var ACTION_RE = /\[\[\s*(nav|mail|copy)\s*(?::\s*([a-z]+))?\s*\]\]/gi;
+
+  function extractActions(text) {
+    var acts = [];
+    var clean = text.replace(ACTION_RE, function (_, kind, arg) {
+      acts.push({ kind: kind.toLowerCase(), arg: (arg || '').toLowerCase() });
+      return '';
+    }).replace(/\n{3,}/g, '\n\n').trim();
+    return { text: clean, actions: acts };
+  }
+
+  function renderLLMActions(list) {
+    return list.map(function (a) {
+      if (a.kind === 'nav' && KB.sections[a.arg]) {
+        return { label: '↗ ' + t().nav + ' · ' + sectionLabel(a.arg), run: function () { goSection(a.arg); } };
+      }
+      if (a.kind === 'mail') {
+        return { label: '✉ ' + t().mail, run: function () { window.location.href = 'mailto:' + KB.profile.email; } };
+      }
+      if (a.kind === 'copy') {
+        return { label: '⧉ ' + t().copy, run: copyEmail };
+      }
+      return null;
+    }).filter(Boolean);
+  }
+
+  /* --------------------------------------------------------------- conversation */
+  var heroSnap;
+  function setChatting(on) {
+    clearTimeout(heroSnap);
+    if (on) {
+      hero.classList.remove('ca-snap');
+      panel.classList.add('chatting');
+      /* Background tabs can freeze CSS transitions. If the hero has not
+         collapsed shortly after the first message, snap it to its final state
+         instead of leaving the conversation hidden behind the hero. */
+      heroSnap = setTimeout(function () {
+        if (panel.classList.contains('chatting')) { hero.classList.add('ca-snap'); }
+      }, 620);
+    } else {
+      panel.classList.remove('chatting');
+      hero.classList.remove('ca-snap');
+    }
+  }
+
+  function sendMessage(raw, shown) {
+    var text = String(raw || '').trim();
+    if (!text || state.busy) { return; }
+    hideBubble();
+    menu.hidden = true;
+    setChatting(true);
+    addMsg('user', String(shown || text).trim());
+    state.history.push({ role: 'user', text: text });
+    input.value = '';
+    state.busy = true;
+    send.disabled = true;
+    typing(true);
+
+    var started = Date.now();
+    var gen = state.gen;
+    var finish = function (reply, acts, entry) {
+      var wait = Math.max(0, 460 - (Date.now() - started));
+      setTimeout(function () {
+        typing(false);
+        if (gen !== state.gen) { return; } // conversation was restarted
+        addStreamingBot(reply, acts, function () {
+          if (gen !== state.gen) { return; }
+          state.busy = false;
+          send.disabled = false;
+        });
+        state.history.push({ role: 'assistant', text: reply });
+        if (entry) { state.lastEntry = entry; }
+        if (entry && entry.id === 'thanks') { wrap.dispatchEvent(new Event('ca:wink')); }
+      }, wait);
+    };
+
+    if (CFG.endpoint) {
+      askLLM(text).then(function (reply) {
+        if (reply) {
+          var parsed = extractActions(reply);
+          var entry = null;
+          if (parsed.actions.length) {
+            var nav = parsed.actions.filter(function (a) { return a.kind === 'nav'; })[0];
+            var guessId = guessEntryFromText(text);
+            entry = guessId || null;
+          }
+          finish(parsed.text, renderLLMActions(parsed.actions), entry);
+        } else {
+          var loc = localAnswer(text);
+          finish(loc.text, actionsFor(loc.entry), loc.entry);
+        }
+      });
+    } else {
+      var res = localAnswer(text);
+      var acts = actionsFor(res.entry);
+      if (res.miss) {
+        acts = [
+          { label: '✉ ' + t().mail, run: function () { window.location.href = 'mailto:' + KB.profile.email; } },
+          { label: '↗ ' + t().nav + ' · ' + sectionLabel('work'), run: function () { goSection('work'); } }
+        ];
+      }
+      finish(res.text, acts, res.entry);
+    }
+  }
+
+  function guessEntryFromText(text) {
+    var e = bestEntry(normalize(text));
+    return e || null;
+  }
+
+  /* --------------------------------------------------------------- listeners */
+  function resetConversation() {
+    clearInterval(state.stream);
+    state.stream = null;
+    log.textContent = '';
+    setChatting(false);
+    state.history = [];
+    state.lastEntry = null;
+    state.busy = false;
+    state.gen += 1;
+    send.disabled = false;
+    menu.hidden = true;
+    btnGear.setAttribute('aria-expanded', 'false');
+    updateChips();
+    scrollLog();
+    input.focus({ preventScroll: true });
+  }
+
+  function toggleMenu(force) {
+    var open = force == null ? menu.hidden : force;
+    menu.hidden = !open;
+    btnGear.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  buddy.addEventListener('click', function () {
+    if (state.open) { closePanel(); } else { openPanel(); }
+  });
+  btnClose.addEventListener('click', closePanel);
+  bubble.addEventListener('click', openPanel);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    sendMessage(input.value);
+  });
+  btnGear.addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggleMenu();
+  });
+  miRestart.addEventListener('click', resetConversation);
+  miMail.addEventListener('click', function () {
+    window.location.href = 'mailto:' + KB.profile.email + '?subject=' + encodeURIComponent('Hello Chaima 👋');
+  });
+  miCopy.addEventListener('click', copyEmail);
+  document.addEventListener('pointerdown', function (e) {
+    if (!menu.hidden && !menu.contains(e.target) && !btnGear.contains(e.target)) { toggleMenu(false); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state.open) {
+      if (!menu.hidden) { toggleMenu(false); return; }
+      closePanel();
+    }
+    if (e.key === '/' && !state.open && document.activeElement === document.body) {
+      e.preventDefault();
+      openPanel();
+    }
+  });
+
+  /* keep the widget labels in sync with the portfolio language switcher */
+  function syncLang() {
+    brandName.textContent = t().brand;
+    brandSub.textContent = t().brandSub;
+    heroTitle.textContent = t().heroTitle;
+    heroSub.textContent = t().heroSub;
+    input.placeholder = t().placeholder;
+    input.setAttribute('aria-label', t().placeholder);
+    send.setAttribute('aria-label', t().send);
+    btnClose.setAttribute('aria-label', t().close);
+    btnGear.setAttribute('aria-label', t().settings);
+    miRestart.querySelector('span').textContent = t().restart;
+    miMail.querySelector('span').textContent = t().mail;
+    miCopy.querySelector('span').textContent = t().copy;
+    menuNote.textContent = t().grounded;
+    buddy.setAttribute('aria-label', t().title);
+    panel.setAttribute('aria-label', t().title);
+    updateChips();
+  }
+  var lastLang = lang();
+  new MutationObserver(function () {
+    if (lang() !== lastLang) { lastLang = lang(); syncLang(); }
+  }).observe(root, { attributes: true, attributeFilter: ['lang', 'dir'] });
+
+  /* ---------------------------------------------------------------- init */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mount);
+  } else {
+    mount();
+  }
+
+  /* small public API — handy for QA and for future integrations */
+  window.ChaimaAgent = {
+    open: openPanel,
+    close: closePanel,
+    ask: sendMessage,
+    refreshSection: syncSection,
+    get section() { return state.section; },
+    get mode() { return CFG.endpoint ? 'llm' : 'local'; }
+  };
 })();
 
 </script>
